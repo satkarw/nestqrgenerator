@@ -7,6 +7,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   color-scheme: dark;
@@ -107,23 +111,218 @@ h1 {
   max-width: 100%;
   height: auto !important;
   width: 280px !important;
+  display: block;
 }
 
-.download-btn {
-  display: inline-block;
-  padding: 0.65rem 1.6rem;
-  font-size: 0.95rem;
+.action-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 0.65rem 1.4rem;
+  font-size: 0.92rem;
   font-weight: 500;
   border-radius: 8px;
   border: 1px solid #333;
+  background: transparent;
   color: #e0e0e0;
-  text-decoration: none;
+  cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
 
-.download-btn:hover {
+.action-btn:hover {
   background: #1a1a1a;
   border-color: #555;
+}
+
+.action-btn.primary {
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+}
+
+.action-btn.primary:hover {
+  background: #e5e5e5;
+  border-color: #e5e5e5;
+}
+
+.action-btn[aria-expanded="true"] {
+  background: #1f1f1f;
+  border-color: #666;
+}
+
+/* ── Customize Panel ─────────────────────────────────── */
+.customize-panel {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 1.25rem;
+  background: #161616;
+  border: 1px solid #2b2b2b;
+  border-radius: 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.control-item label,
+.range-header label,
+.range-header span:first-child {
+  font-size: 0.82rem;
+  color: #aaa;
+  font-weight: 500;
+}
+
+.color-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.55rem;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 6px;
+}
+
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+select {
+  padding: 0.48rem 0.6rem;
+  font-size: 0.88rem;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  border: 1px solid #333;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+select:focus {
+  border-color: #555;
+}
+
+.control-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.range-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.range-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mono-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: #ccc;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #fff;
+  cursor: pointer;
+  height: 4px;
+  background: #333;
+  border-radius: 2px;
+}
+
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.logo-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.small-btn {
+  flex: 1;
+  min-width: fit-content;
+  text-align: center;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.small-btn:hover {
+  background: #282828;
+  border-color: #555;
+}
+
+.small-btn.active {
+  border-color: #fff;
+  color: #fff;
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.4rem;
+  border-top: 1px solid #242424;
+}
+
+.reset-btn {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 0.82rem;
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  transition: color 0.15s;
+}
+
+.reset-btn:hover {
+  color: #fff;
 }
 
 /* ── Responsive ──────────────────────────────────────── */
@@ -134,5 +333,9 @@ h1 {
 
   #generate-btn {
     width: 100%;
+  }
+
+  .control-grid {
+    grid-template-columns: 1fr;
   }
 }

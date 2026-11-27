@@ -26,9 +26,136 @@
 
     <section id="result" class="result" hidden>
       <div id="qr-container"></div>
-      <button id="download-btn" class="download-btn" type="button">
-        Download PNG
-      </button>
+
+      <div class="action-row">
+        <button id="download-btn" class="action-btn primary" type="button">
+          Download PNG
+        </button>
+        <button
+          id="customize-btn"
+          class="action-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="customize-panel"
+        >
+          Customize
+        </button>
+      </div>
+
+      <div id="customize-panel" class="customize-panel" hidden>
+        <div class="control-grid">
+          <div class="control-item">
+            <label for="opt-fg">QR Color</label>
+            <div class="color-input-wrap">
+              <input type="color" id="opt-fg" value="#000000" />
+              <span id="opt-fg-val" class="mono-val">#000000</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <label for="opt-bg">Background</label>
+            <div class="color-input-wrap">
+              <input type="color" id="opt-bg" value="#ffffff" />
+              <span id="opt-bg-val" class="mono-val">#ffffff</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <label for="opt-dot-style">Dot Style</label>
+            <select id="opt-dot-style">
+              <option value="dots" selected>Circles</option>
+              <option value="rounded">Rounded</option>
+              <option value="square">Squares</option>
+            </select>
+          </div>
+
+          <div class="control-item">
+            <label for="opt-corner-style">Corner Style</label>
+            <select id="opt-corner-style">
+              <option value="rounded" selected>Rounded</option>
+              <option value="square">Square</option>
+              <option value="circle">Circle</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-stack">
+          <div class="range-item">
+            <div class="range-header">
+              <label for="opt-dot-size">Dot Size</label>
+              <span id="opt-dot-size-val" class="mono-val">60%</span>
+            </div>
+            <input
+              type="range"
+              id="opt-dot-size"
+              min="0.35"
+              max="0.95"
+              step="0.05"
+              value="0.60"
+            />
+          </div>
+
+          <div class="range-item">
+            <div class="range-header">
+              <label for="opt-margin">White Margin</label>
+              <span id="opt-margin-val" class="mono-val">55px</span>
+            </div>
+            <input
+              type="range"
+              id="opt-margin"
+              min="20"
+              max="100"
+              step="5"
+              value="55"
+            />
+          </div>
+
+          <div class="logo-section">
+            <div class="range-header">
+              <span>Center Logo</span>
+              <span id="logo-name" class="mono-val">Nest Nepal</span>
+            </div>
+            <div class="logo-actions">
+              <label class="small-btn" for="opt-logo-file">
+                Upload Logo
+                <input
+                  type="file"
+                  id="opt-logo-file"
+                  accept="image/*"
+                  hidden
+                />
+              </label>
+              <button type="button" id="opt-logo-default" class="small-btn">
+                Default
+              </button>
+              <button type="button" id="opt-logo-none" class="small-btn">
+                No Logo
+              </button>
+            </div>
+          </div>
+
+          <div class="range-item" id="logo-size-row">
+            <div class="range-header">
+              <label for="opt-logo-size">Logo Size</label>
+              <span id="opt-logo-size-val" class="mono-val">22%</span>
+            </div>
+            <input
+              type="range"
+              id="opt-logo-size"
+              min="0.14"
+              max="0.30"
+              step="0.02"
+              value="0.22"
+            />
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button type="button" id="reset-btn" class="reset-btn">
+            Reset to Default
+          </button>
+        </div>
+      </div>
     </section>
   </main>
 
