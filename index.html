@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>QR Code Generator</h1>
+    <p class="subtitle">Paste a link and get a downloadable QR code.</p>
+
+    <form id="qr-form" autocomplete="off">
+      <div class="input-row">
+        <input
+          type="url"
+          id="url-input"
+          placeholder="https://example.com"
+          required
+        />
+        <button type="submit" id="generate-btn">Generate</button>
+      </div>
+      <p id="error-msg" class="error" hidden>Please enter a valid URL.</p>
+    </form>
+
+    <section id="result" class="result" hidden>
+      <div id="qr-container"></div>
+      <button id="download-btn" class="download-btn" type="button">
+        Download PNG
+      </button>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/qr-code-styling@1.8.4/lib/qr-code-styling.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
