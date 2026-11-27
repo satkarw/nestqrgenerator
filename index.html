@@ -29,7 +29,8 @@
 
       <div class="action-row">
         <button id="download-btn" class="action-btn primary" type="button">
-          Download PNG
+          <iconify-icon icon="mdi:download" width="18"></iconify-icon>
+          Download
         </button>
         <button
           id="customize-btn"
@@ -38,7 +39,16 @@
           aria-expanded="false"
           aria-controls="customize-panel"
         >
+          <iconify-icon icon="mdi:tune-variant" width="18"></iconify-icon>
           Customize
+        </button>
+        <button
+          id="presets-btn"
+          class="action-btn"
+          type="button"
+        >
+          <iconify-icon icon="mdi:bookmark-multiple-outline" width="18"></iconify-icon>
+          Presets
         </button>
       </div>
 
@@ -149,16 +159,41 @@
             />
           </div>
         </div>
-
-        <div class="panel-footer">
-          <button type="button" id="reset-btn" class="reset-btn">
-            Reset to Default
-          </button>
-        </div>
       </div>
     </section>
   </main>
 
+  <dialog id="preset-modal" class="preset-modal">
+    <div class="preset-modal-header">
+      <h2>Presets</h2>
+      <button type="button" id="preset-modal-close" class="icon-btn" aria-label="Close">
+        <iconify-icon icon="mdi:close" width="20"></iconify-icon>
+      </button>
+    </div>
+
+    <ul id="preset-list" class="preset-list"></ul>
+
+    <div class="preset-save-row">
+      <input
+        type="text"
+        id="preset-name-input"
+        placeholder="Preset name"
+        maxlength="40"
+      />
+      <button type="button" id="preset-save-btn" class="small-btn primary">
+        <iconify-icon icon="mdi:content-save-outline" width="16"></iconify-icon>
+        Save Current
+      </button>
+    </div>
+
+    <label class="small-btn import-btn" for="preset-upload-file">
+      <iconify-icon icon="mdi:file-upload-outline" width="16"></iconify-icon>
+      Import from JSON
+      <input type="file" id="preset-upload-file" accept=".json,application/json" hidden />
+    </label>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
   <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="index.js"></script>
 </body>

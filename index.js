@@ -18,8 +18,21 @@
 
   const state = {
     url: "",
+    customLogoDataUrl: null,
     ...DEFAULTS,
   };
+
+  const PRESET_STORAGE_KEY = "qrmaker.presets";
+  const PRESET_FIELDS = [
+    "fgColor",
+    "bgColor",
+    "dotStyle",
+    "cornerStyle",
+    "dotScale",
+    "margin",
+    "logoMode",
+    "logoZoneRatio",
+  ];
 
   // ── Logo management ───────────────────────────────────
   const defaultLogo = new Image();
@@ -32,7 +45,22 @@
 
   let customLogo = null;
   let customLogoReady = false;
-  let customObjectUrl = null;
+
+  function loadCustomLogo(dataUrl, name) {
+    customLogoReady = false;
+    customLogo = new Image();
+    customLogo.onload = () => {
+      customLogoReady = true;
+      state.logoMode = "custom";
+      state.customLogoDataUrl = dataUrl;
+      state.customLogoName = name;
+      logoNameEl.textContent =
+        name.length > 18 ? name.slice(0, 15) + "..." : name;
+      syncLogoButtons();
+      updateQR();
+    };
+    customLogo.src = dataUrl;
+  }
 
   // ── Helpers ───────────────────────────────────────────
   function isInFinderZone(row, col, count) {
@@ -195,7 +223,13 @@
   const logoSizeRow = document.getElementById("logo-size-row");
   const optLogoSize = document.getElementById("opt-logo-size");
   const optLogoSizeVal = document.getElementById("opt-logo-size-val");
-  const resetBtn = document.getElementById("reset-btn");
+  const presetsBtn = document.getElementById("presets-btn");
+  const presetModal = document.getElementById("preset-modal");
+  const presetModalClose = document.getElementById("preset-modal-close");
+  const presetList = document.getElementById("preset-list");
+  const presetNameInput = document.getElementById("preset-name-input");
+  const presetSaveBtn = document.getElementById("preset-save-btn");
+  const presetUploadFile = document.getElementById("preset-upload-file");
 
   function updateQR() {
     if (!state.url) return;
@@ -224,7 +258,143 @@
     optLogoSizeVal.textContent = Math.round(state.logoZoneRatio * 100) + "%";
     if (state.logoMode === "default") logoNameEl.textContent = "Nest Nepal";
     else if (state.logoMode === "none") logoNameEl.textContent = "None";
+    else if (state.logoMode === "custom")
+      logoNameEl.textContent = state.customLogoName || "Custom";
     syncLogoButtons();
+  }
+
+  // ── Presets (saved to localStorage, exportable as JSON) ────
+  function loadPresets() {
+    try {
+      return JSON.parse(localStorage.getItem(PRESET_STORAGE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePresets(presets) {
+    localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(presets));
+  }
+
+  function snapshotState() {
+    const snap = {};
+    PRESET_FIELDS.forEach((key) => (snap[key] = state[key]));
+    if (snap.logoMode === "custom" && state.customLogoDataUrl) {
+      snap.customLogoDataUrl = state.customLogoDataUrl;
+      snap.customLogoName = state.customLogoName;
+    }
+    return snap;
+  }
+
+  function applyPreset(preset) {
+    PRESET_FIELDS.forEach((key) => {
+      if (key in preset) state[key] = preset[key];
+    });
+    if (state.logoMode === "custom" && preset.customLogoDataUrl) {
+      loadCustomLogo(preset.customLogoDataUrl, preset.customLogoName || "Custom");
+    } else {
+      state.customLogoDataUrl = null;
+      state.customLogoName = null;
+    }
+    syncControlsToState();
+    updateQR();
+  }
+
+  function downloadPreset(name, snapshot) {
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.download = `${name}.json`;
+    a.href = url;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  let activePresetName = null;
+
+  function iconBtn(icon, label, extraClass) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    if (extraClass) btn.className = extraClass;
+    btn.innerHTML = `<iconify-icon icon="${icon}" width="16"></iconify-icon>`;
+    return btn;
+  }
+
+  function presetRow(name, isActive, onUse, extraButtons) {
+    const li = document.createElement("li");
+    li.className = "preset-row" + (isActive ? " active" : "");
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "preset-row-name";
+    nameSpan.textContent = name;
+    li.appendChild(nameSpan);
+
+    const actions = document.createElement("div");
+    actions.className = "preset-row-actions";
+
+    const useBtn = iconBtn("mdi:check-circle-outline", "Use this preset");
+    useBtn.addEventListener("click", onUse);
+    actions.appendChild(useBtn);
+
+    (extraButtons || []).forEach((btn) => actions.appendChild(btn));
+    li.appendChild(actions);
+    return li;
+  }
+
+  function renderPresetList() {
+    const presets = loadPresets();
+    const names = Object.keys(presets).sort();
+    presetList.innerHTML = "";
+
+    presetList.appendChild(
+      presetRow("None (defaults)", activePresetName === null, () => {
+        Object.assign(state, DEFAULTS, {
+          customLogoDataUrl: null,
+          customLogoName: null,
+        });
+        activePresetName = null;
+        syncControlsToState();
+        updateQR();
+        renderPresetList();
+      })
+    );
+
+    if (names.length === 0) {
+      const emptyLi = document.createElement("li");
+      emptyLi.className = "preset-empty";
+      emptyLi.textContent = "No saved presets yet.";
+      presetList.appendChild(emptyLi);
+      return;
+    }
+
+    names.forEach((name) => {
+      const exportBtn = iconBtn("mdi:tray-arrow-down", "Export as JSON");
+      exportBtn.addEventListener("click", () =>
+        downloadPreset(name, presets[name])
+      );
+
+      const deleteBtn = iconBtn("mdi:trash-can-outline", "Delete preset", "danger");
+      deleteBtn.addEventListener("click", () => {
+        if (!confirm(`Delete preset "${name}"?`)) return;
+        const all = loadPresets();
+        delete all[name];
+        savePresets(all);
+        if (activePresetName === name) activePresetName = null;
+        renderPresetList();
+      });
+
+      presetList.appendChild(
+        presetRow(name, activePresetName === name, () => {
+          applyPreset(presets[name]);
+          activePresetName = name;
+          renderPresetList();
+        }, [exportBtn, deleteBtn])
+      );
+    });
   }
 
   // ── Events ────────────────────────────────────────────
@@ -313,28 +483,67 @@
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
-    if (customObjectUrl) URL.revokeObjectURL(customObjectUrl);
-    customObjectUrl = URL.createObjectURL(file);
-
-    customLogoReady = false;
-    customLogo = new Image();
-    customLogo.onload = () => {
-      customLogoReady = true;
-      state.logoMode = "custom";
-      logoNameEl.textContent = file.name.length > 18
-        ? file.name.slice(0, 15) + "..."
-        : file.name;
-      syncLogoButtons();
-      updateQR();
-    };
-    customLogo.src = customObjectUrl;
+    const reader = new FileReader();
+    reader.onload = () => loadCustomLogo(reader.result, file.name);
+    reader.readAsDataURL(file);
     optLogoFile.value = "";
   });
 
-  resetBtn.addEventListener("click", () => {
-    Object.assign(state, DEFAULTS);
-    syncControlsToState();
-    updateQR();
+  presetsBtn.addEventListener("click", () => {
+    renderPresetList();
+    presetModal.showModal();
+  });
+
+  presetModalClose.addEventListener("click", () => presetModal.close());
+
+  presetModal.addEventListener("click", (e) => {
+    if (e.target === presetModal) presetModal.close();
+  });
+
+  presetSaveBtn.addEventListener("click", () => {
+    const name = presetNameInput.value.trim();
+    if (!name) {
+      presetNameInput.focus();
+      return;
+    }
+    const presets = loadPresets();
+    presets[name] = snapshotState();
+    savePresets(presets);
+    activePresetName = name;
+    presetNameInput.value = "";
+    renderPresetList();
+  });
+
+  function uniquePresetName(base, presets) {
+    if (!(base in presets)) return base;
+    let i = 2;
+    while (`${base} (${i})` in presets) i++;
+    return `${base} (${i})`;
+  }
+
+  presetUploadFile.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const preset = JSON.parse(reader.result);
+        applyPreset(preset);
+        const presets = loadPresets();
+        const name = uniquePresetName(
+          file.name.replace(/\.json$/i, "") || "Imported",
+          presets
+        );
+        presets[name] = snapshotState();
+        savePresets(presets);
+        activePresetName = name;
+        renderPresetList();
+      } catch {
+        alert("That file isn't a valid preset.");
+      }
+    };
+    reader.readAsText(file);
+    presetUploadFile.value = "";
   });
 
   downloadBtn.addEventListener("click", () => {
