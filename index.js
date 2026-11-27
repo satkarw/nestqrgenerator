@@ -237,6 +237,15 @@
     qrContainer.appendChild(renderQR(state.url, state));
   }
 
+  let qrFrame = null;
+  function scheduleUpdateQR() {
+    if (qrFrame) return;
+    qrFrame = requestAnimationFrame(() => {
+      qrFrame = null;
+      updateQR();
+    });
+  }
+
   function syncLogoButtons() {
     optLogoDefault.classList.toggle("active", state.logoMode === "default");
     optLogoNone.classList.toggle("active", state.logoMode === "none");
@@ -327,21 +336,31 @@
   function presetRow(name, isActive, onUse, extraButtons) {
     const li = document.createElement("li");
     li.className = "preset-row" + (isActive ? " active" : "");
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    li.setAttribute("aria-pressed", String(isActive));
+    li.addEventListener("click", onUse);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onUse();
+      }
+    });
 
     const nameSpan = document.createElement("span");
     nameSpan.className = "preset-row-name";
     nameSpan.textContent = name;
     li.appendChild(nameSpan);
 
-    const actions = document.createElement("div");
-    actions.className = "preset-row-actions";
-
-    const useBtn = iconBtn("mdi:check-circle-outline", "Use this preset");
-    useBtn.addEventListener("click", onUse);
-    actions.appendChild(useBtn);
-
-    (extraButtons || []).forEach((btn) => actions.appendChild(btn));
-    li.appendChild(actions);
+    if (extraButtons && extraButtons.length) {
+      const actions = document.createElement("div");
+      actions.className = "preset-row-actions";
+      extraButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => e.stopPropagation());
+        actions.appendChild(btn);
+      });
+      li.appendChild(actions);
+    }
     return li;
   }
 
@@ -420,21 +439,21 @@
   });
 
   customizeBtn.addEventListener("click", () => {
-    const isOpen = !customizePanel.hidden;
-    customizePanel.hidden = isOpen;
-    customizeBtn.setAttribute("aria-expanded", String(!isOpen));
+    const willOpen = customizePanel.classList.contains("collapsed");
+    customizePanel.classList.toggle("collapsed", !willOpen);
+    customizeBtn.setAttribute("aria-expanded", String(willOpen));
   });
 
   optFg.addEventListener("input", () => {
     state.fgColor = optFg.value;
     optFgVal.textContent = state.fgColor;
-    updateQR();
+    scheduleUpdateQR();
   });
 
   optBg.addEventListener("input", () => {
     state.bgColor = optBg.value;
     optBgVal.textContent = state.bgColor;
-    updateQR();
+    scheduleUpdateQR();
   });
 
   optDotStyle.addEventListener("change", () => {
@@ -450,19 +469,19 @@
   optDotSize.addEventListener("input", () => {
     state.dotScale = parseFloat(optDotSize.value);
     optDotSizeVal.textContent = Math.round(state.dotScale * 100) + "%";
-    updateQR();
+    scheduleUpdateQR();
   });
 
   optMargin.addEventListener("input", () => {
     state.margin = parseInt(optMargin.value, 10);
     optMarginVal.textContent = state.margin + "px";
-    updateQR();
+    scheduleUpdateQR();
   });
 
   optLogoSize.addEventListener("input", () => {
     state.logoZoneRatio = parseFloat(optLogoSize.value);
     optLogoSizeVal.textContent = Math.round(state.logoZoneRatio * 100) + "%";
-    updateQR();
+    scheduleUpdateQR();
   });
 
   optLogoDefault.addEventListener("click", () => {
